@@ -13,6 +13,7 @@ Allt ligger i `index.html`, utan beroenden och utan byggsteg. Filen går också 
 | Klick, Enter eller F | Helskärm |
 | N eller högerpil | Nästa händelse |
 | T | Kör tåget |
+| B | Bocken brinner (om inget annat händer på planen just då) |
 
 ## Publicering
 
