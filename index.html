@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- Christmas morning at the North Pole. Copyright (c) 2026 Magnus Tjerneld. MIT License.
+     https://github.com/MagnusTjerneld/ChristmasWallpaper -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -6,7 +8,7 @@
 <meta name="claude:search" content="A full screen Christmas screensaver for a TV: a dark, snowy North Pole village before sunrise, drawn and animated on canvas. Elves, reindeer, a train, northern lights and many small random events play out endlessly. Also known as an ambient holiday scene, yule log alternative or animated winter wallpaper.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-html,body{margin:0;height:100%;background:#050817;overflow:hidden}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
 canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block}
 body.idle{cursor:none}
 #hint{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);width:max-content;max-width:86vw;text-align:center;
@@ -476,7 +478,9 @@ function draw(dt){const c=main;g=c;c.setTransform(1,0,0,1,0,0);
 function flk(a,b){const n=flakes.length*cl(.22+storm*.85,.06,1);for(let i=0;i<n;i++){const f=flakes[i];if(f.z<a||f.z>=b)continue;const r=1.2+f.z*f.z*4.8;if(f.z<.72){g.globalAlpha=.32+f.z*.6;g.fillStyle='#dbe4ff';g.fillRect(f.x,f.y,r*1.25,r*1.25)}else{g.globalAlpha=.5;g.drawImage(GL.white,f.x-r*2.4,f.y-r*2.4,r*4.8,r*4.8)}}g.globalAlpha=1}
 
 // ---------- running it ----------
-function size(){const w=innerWidth||1920,h=innerHeight||1080,d=min(window.devicePixelRatio||1,2),k=min(1,2200/(max(w,h)*d))*d*q;W=cv.width=max(2,Math.round(w*k));H=cv.height=max(2,Math.round(h*k));S=max(W/1920,H/1080)*1.035;build()}
+function size(){const iw=innerWidth||1920,h=innerHeight||1080,w=min(iw,Math.round(h*16/9)),d=min(window.devicePixelRatio||1,2),k=min(1,2200/(max(w,h)*d))*d*q;W=cv.width=max(2,Math.round(w*k));H=cv.height=max(2,Math.round(h*k));
+ // wider than 16:9: keep the whole scene and leave black bars at the sides
+ cv.style.width=w+'px';cv.style.left=Math.round((iw-w)/2)+'px';S=max(W/1920,H/1080)*1.035;build()}
 let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(size,250)});
 mkFolk();size();
 for(let i=0;i<120;i++)update(.1);

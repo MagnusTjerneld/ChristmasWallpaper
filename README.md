@@ -17,3 +17,7 @@ Allt ligger i `index.html`, utan beroenden och utan byggsteg. Filen går också 
 ## Publicering
 
 Varje push till `main` publiceras till GitHub Pages via `.github/workflows/pages.yml`.
+
+## Licens
+
+[MIT](LICENSE). Fri att använda, ändra och sprida, så länge upphovsraden (Magnus Tjerneld) följer med.
