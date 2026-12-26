@@ -73,7 +73,7 @@ const TYRE={S:'#ff3b3b',M:'#ffd53b',H:'#f4f4f4',I:'#3fdc6a'};
 // ---------- race day. Everything the cars do is worked out once, before the first picture, so any second can be drawn ----------
 const PIT_OPEN=128,FORM=318,NC=20,NL=17,TS=.1,TEND=1230;
 const BEND1=near(1786,588)-2,BEND2=near(487,577)-2,FAIL=near(1090,611);
-const RACE=(()=>{const ms=performance.now();let sd=+(Q.get('race')||RACE_SEED);const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647},r2=(a,b)=>a+R()*(b-a);for(let i=0;i<5;i++)R();
+const RACE=(()=>{const ms=performance.now();let sd=abs(floor(+Q.get('race')||RACE_SEED))%2147483647||RACE_SEED;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647},r2=(a,b)=>a+R()*(b-a);for(let i=0;i<5;i++)R();
  const C=Array.from({length:NC},(_,i)=>({i,team:i>>1,base:1.006-.0011*(i>>1)+r2(-.0035,.0035),p:0,d:BOXD,v:0,m:0,q:0,comp:R()<.55?'M':'S',age:0,plan:0,want:null,yaw:0,go:null,fin:0,out:0,luck:0,stops:0,lapT:0,best:99,spin:0}));
  const grid=[...C].sort((a,b)=>b.base+r2(0,.004)-a.base-r2(0,.004));grid.forEach((c,i)=>{c.g=i;c.start=PIT_OPEN+2+i*2.6;c.plan=i%3===1?3+floor(R()*3):99;c.luck=r2(-.5,.5)});
  const first=C.map(c=>c.comp);const n=ceil((TEND-PIT_OPEN)/TS)+2,rec=k=>Array.from({length:NC+1},()=>new Float32Array(n)),out={C,first,grid,P:rec(),D:rec(),V:rec(),W:rec(),mode:Array.from({length:NC+1},()=>new Uint8Array(n)),q:rec(),stops:[],passes:[],laps:[],comp:[],fast:[],inc:[]};

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asset catalogue: everything the scenes can draw</title>
+<meta name="description" content="Every person, animal, vehicle, boat, house and firework from the four screensavers, drawn live with the line of code that draws it.">
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#1b2136;--soft:#5b647d;--line:#d9deea;--mark:#c8322c;--sky:#a9d3ee}
+@media(prefers-color-scheme:dark){:root{--bg:#10142a;--card:#1a2040;--ink:#eef1fb;--soft:#a5aeca;--line:#2c3560;--mark:#ff8f7d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:32px 24px 8px;max-width:1480px;margin:auto}h1{font:700 30px/1.2 Georgia,serif;margin:0 0 8px;text-wrap:balance}header p{margin:0;max-width:70ch;color:var(--soft)}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}nav>div{max-width:1480px;margin:auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:0}input{flex:1 1 220px;max-width:340px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{font:inherit;color:inherit;background:var(--card);border:0;padding:8px 14px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#count{color:var(--soft);font-variant-numeric:tabular-nums}main{max-width:1480px;margin:auto;padding:8px 24px 48px}
+h2{font:700 21px/1.2 Georgia,serif;margin:32px 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+article{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}article canvas{display:block;width:100%;aspect-ratio:4/3;background:var(--sky)}
+.t{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}h3{font-size:16px;margin:0}.src{color:var(--soft);font-size:13px}
+.code{font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;text-align:left;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;overflow-wrap:anywhere;margin-top:auto}.code:hover{border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--mark);outline-offset:2px}.bad{color:var(--mark);font-size:13px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Asset catalogue</h1><p>Everything the scenes can draw, live. Each card shows the line of code that draws it; click the code to copy it. A new scene loads <code>engine.js</code>, then the files it needs.</p></header>
+<nav><div><input id="find" type="search" placeholder="Search, for example boat or helmet" aria-label="Search the catalogue"><select id="scene" aria-label="Scene"></select>
+<div class="seg" id="light" role="group" aria-label="Light"><button data-l="day">Day</button><button data-l="dusk">Dusk</button><button data-l="night">Night</button></div><span id="count" aria-live="polite"></span></div></nav>
+<main id="list"></main>
+<canvas id="c" hidden></canvas>
+<script>
+const LOOP=720,DAY=LOOP,CLK=[[0,12,1/30],[720,36,1/30]],WINTER=false,HORIZON=300,size=()=>1;       // what the engine wants to know about a scene
+</script>
+<script src="engine.js"></script><script src="sky.js"></script><script src="places.js"></script><script src="letters.js"></script><script src="fireworks.js"></script><script src="solids.js"></script>
+<script src="people-summer.js"></script><script src="characters-winter.js"></script><script src="sky-traffic.js"></script><script src="boats-summer.js"></script>
+<script src="north-pole.js"></script><script src="ski-resort.js"></script><script src="harbour-town.js"></script>
+<script>
+const ST={day:{t:[1,1,1],lit:0,star:0,sky:['#3f8fd6','#6fb1e6','#a2d0f0','#cfe8f6','#eaf6fb'],cloud:['#ffffff','#dde9f5']},
+ dusk:{t:[.66,.62,.84],lit:.9,star:.35,sky:['#151f55','#343a7c','#6a5390','#b86a86','#f0996c'],cloud:['#8a6596','#4c4680']},
+ night:{t:[.42,.48,.76],lit:1,star:.9,sky:['#060b26','#0a1338','#131d4c','#20295e','#3a3a6c'],cloud:['#2b3564','#222b56']}},KEYS=[[0,'day'],[719,'day']];
+const GP='Grand Prix',NY="New Year's Eve",SR='Ski resort',NP='North Pole';
+const KIND=Object.keys(KINDS);
+// name, how it is drawn at 0,0, how many pixels wide the view is, what it stands on: g ground, s snow, w water, a air, and how far down the picture 0,0 is
+const F=(file,scene,group,L)=>L.map(([name,code,w,on,y])=>({file,scene,group,name,code,w:w||110,on:on||'g',y:y==null?(on==='a'?.5:on==='w'?.7:.84):y}));
+const nj='NORTH_POLE.',sj='SKI_RESORT.',hj='HARBOUR_TOWN.';
+const ALL=[
+...F('people-summer.js',GP,'People',[['Spectator',"man(someone({p:2}),{T,face:1,arm:'wave'})"],['Driver with a helmet',"man({c:'#2f86c9',l:'#1f5a92',b:'#ffe14a',suit:1,helmet:'#ffe14a',f:TAN[1],q:MANE[1],p:1,s:1},{T,face:3,walk:T*6})"],
+ ['Fan with a flag',"man(someone({fl:['#e2342f','#ffffff']}),{T,face:1,hold:'flag'})"],['Under an umbrella',"man(someone({u:'#2f86c9'}),{T,face:1,hold:'umbrella'})",130],['Mechanic with a wheel gun',"man({c:'#0f8a5f',l:'#0a5a3e',suit:1,helmet:'#0f8a5f',f:TAN[0],q:MANE[0],p:1,s:1},{T,face:1,hold:'gun'})"],
+ ['Tyre carrier',"man({c:'#ff8a1f',l:'#a85a14',suit:1,helmet:'#ff8a1f',f:TAN[2],q:MANE[0],p:1,s:1},{T,face:3,hold:'tyre',walk:T*8})"],['TV crew',"man(someone({c:'#20202c',phones:1}),{T,face:1,hold:'tvcamera'})"],['Winner with the trophy',"man({c:'#1f2c56',l:'#1f2c56',suit:1,cap:'#22c0c8',f:TAN[1],q:MANE[0],p:1,s:1},{T,face:1,hold:'trophy'})"],
+ ['Chequered flag',"chequered(-14,0,T,1.2,.1)"],['Any flag',"waving(-12,0,['#1f6fd1','#ffd535'],T,0,1.3)"]]),
+...F('harbour-town.js',NY,'People',[['Party guest',hj+"guest(T,0,0,1,1,{arm:'glass',r:1})"],['With a sparkler',hj+"guest(T,0,0,1,1,{k:HARBOUR_TOWN.newGuest({c:'#8a4fb0'}),arm:'spark'})"],['In a top hat',hj+"guest(T,0,0,1,1,{k:HARBOUR_TOWN.newGuest({c:'#2a2a44',top:1,h:'#1a1830',sc:'#ffffff'}),arm:'wave'})"],
+ ['In a ball gown',hj+"guest(T,0,0,1,1,{k:HARBOUR_TOWN.newGuest({c:'#c85fa8',dress:1,bare:1,long:1}),hold:'flowers'})"],['With a cake',hj+"guest(T,0,0,1,1,{face:3,walk:T*7,hold:'cake'})",130],['With a stroller',hj+"guest(T,-8,0,1,1,{face:3,walk:T*7,hold:'stroller'})",130],['With a child on a sled',hj+"guest(T,14,0,1,1,{face:3,walk:T*7,hold:'sled'})",130],['Sparkler',hj+'sparkler(T,0,0,2)',80,'g',.5]]),
+...F('characters-winter.js',SR+' and '+NY,'People',[['Person in winter clothes','ACTORS.person(WHO,{walk:T*7,T})'],['Angler',"ACTORS.person(WHO,{hold:'rod',T})",130],['With a hot cup',"ACTORS.person(WHO,{hold:'cup',T})"]]),
+...F('ski-resort.js',SR,'People',[['Skier',sj+'skier(T,0,0,1,1)',100,'s'],['Skier with skis on the shoulder',sj+'person(T,0,0,1,1,{walk:T*7,skis:1})',110,'s'],['Guest in a deck chair',sj+'deckChair(T,0,0)',110,'s'],['Yeti',sj+'yeti(T,0,0,1,1,{arms:.5+.5*sin(T*2),scarf:1})',170,'s']]),
+...F('north-pole.js',NP,'People',[['Santa',nj+'santa(T,0,0,1,1)',150,'s'],['Mrs Claus with ginger biscuits',nj+'mrsClaus(T,0,0,1,1,{tray:1})',150,'s'],['Elf with a lantern',nj+'elf(T,0,0,1,1,{lantern:1})',130,'s'],['Elf with a present',nj+"elf(T,0,0,1,1,{gift:2,coat:'#2f7a4c',hat:'#378a57'})",130,'s'],
+ ['Lucia',nj+'elf(T,0,0,1,1,{gown:1,sash:1,crown:1,still:1})',130,'s'],['Elf waving',nj+"elf(T,0,0,1,1,{still:1,arm:-1.2+.4*sin(T*5),beard:1,coat:'#3a5f9e'})",130,'s'],['Snowman',nj+'snowman(T,0,0,1,1,{alive:.5+.5*sin(T*.6)})',230,'s']]),
+...F('north-pole.js',NP,'Animals',[['Reindeer',nj+'reindeer(T,0,0,1,1,{bell:1})',160,'s'],['Reindeer with a red nose',nj+'reindeer(T,0,0,1,1,{fly:1,red:2})',160,'a',.75],['Polar bear',nj+'polarBear(T,0,0,1,1)',160,'s'],['Penguin with a sign',nj+"penguin(T,0,0,1,1,{carry:'sign'})",220,'s',.88],['Penguin with a bag',nj+"penguin(T,0,0,1,1,{carry:'bag'})",110,'s'],
+ ['Fox, sitting',nj+'fox(T,0,0,1,1,{sit:1})',110,'s'],['Arctic hare',nj+'hare(T,0,0,1,1)',110,'s'],['Narwhal',nj+'narwhal(T,0,0)',260,'w',.8]]),
+...F('ski-resort.js',SR,'Animals',[['Fox that stole a carrot',sj+'fox(T,0,0,1,1,{walk:T*14,carrot:1})',120,'s'],['Dog',sj+'dog(T,0,0,1,1,{walk:T*10})',110,'s'],['Penguin guest',sj+'penguin(T,0,0,1,1,{walk:T*8,box:1})',110,'s']]),
+...F('characters-winter.js',NY,'Animals',[['Moose','ACTORS.moose({p:1},{T})',230]]),
+...F('harbour-town.js',NY,'Animals',[['Horse',hj+'horse(T,0,0,1,1,{walk:T*6})',220],['Seal',hj+'seal(T,0,0,1,1,{up:max(0,sin(T*3)),flap:sin(T*20)})',150,'s'],['Sleeping seal',hj+'seal(T,0,0,1,1,{sleep:1,bow:1})',150,'s'],['Snowy owl',hj+'owl(T,0,0)',100,'s'],['Whale',hj+'whale(T,0,0)',420,'w']]),
+...F('boats-summer.js',GP,'Animals',[['Dolphin','dolphin(0,0,1.4,1,(T/1.6)%1)',220,'w']]),
+...F('sky-traffic.js',GP,'Animals',[['Gull with an ice cream','gull(T,0,0,2,1,0,1)',130,'a']]),
+...F('solids.js',GP,'Vehicles',[['Racing car',"vehicle(0,0,24,.35,RACER,{a:'#e2342f',b:'#ffffff',h:'#ffd535',t:'#ffd53b'})",190],['Racing car, turning',"vehicle(0,0,24,T*.7,RACER,{a:'#0f8a5f',b:'#c8e83c',h:'#f7f7f7',t:'#e2342f'})",210,'g',.66],['Safety car',"vehicle(0,0,24,2.8,SAFETY_CAR,{a:'#c9ccd8',b:'#e2342f'},{lamps:1,blink:sin(T*11)>0})",190],
+ ['Medical car',"vehicle(0,0,24,T*.7,ESTATE,{a:'#f7f7f7',b:'#e2342f'},{lamps:1,blink:sin(T*11)>0})",200,'g',.66],['Flatbed lorry',"vehicle(0,0,16,.3,FLATBED,{a:'#1f6fd1',b:'#f7f7f7'})",240,'g',.74],['Track sweeper',"vehicle(0,0,18,.4,SWEEPER,{a:'#f7f7f7',b:'#ff8a1f'},{blink:sin(T*9)>0})",220,'g',.74],['Telehandler',"vehicle(0,0,16,.4,TELEHANDLER,{a:'#ffc21c',b:'#20202c'},{blink:sin(T*9)>0})",260,'g',.74]]),
+...F('ski-resort.js',SR,'Vehicles',[['Ski bus',sj+'bus(T,145,0,1,1,{dx:T*70})',360,'s'],['Baker\'s van',sj+'van(T,85,0,1,1,{dx:T*70})',250,'s'],['Refuse lorry',sj+'trashTruck(T,125,0,1,1,{dx:T*40})',340,'s'],['Snow plough',sj+'plough(T,100,0,1,1,{dx:T*90})',340,'s'],['Piste groomer',sj+'groomer(T,-8,0,1,1)',170,'s'],['Snowmobile',sj+'snowmobile(T,0,0,1,1)',150,'s']]),
+...F('harbour-town.js',NY,'Vehicles',[['Tram',hj+'tram(T,0,0,1,1,{doors:1})',250],['Horse and sleigh',hj+'horseSleigh(T,-85,0,1,1,{v:50,dx:T*50})',360],['Street sweeper',hj+'sweeper(T,0,0,1,1)',190],['Tractor with a snow blade',hj+'snowTractor(T,0,0,1,1)',210],['Parked bicycle',hj+'bike(T,0,0,1.4)',110]]),
+...F('north-pole.js',NP,'Vehicles',[['Sleigh full of presents',nj+'sleigh(T,0,0,1,1,{santa:1})',210,'s',.88],['Santa\'s team',nj+'team(T,-150,0,1,1,{fly:1,santa:1})',520,'a',.65],['Polar express',nj+'train(T,95,0,1,1,{v:1,cars:4})',300,'s']]),
+...F('boats-summer.js',GP,'Boats',[['Sailing boat',"sailboat(T,0,0,1,1,'#e2342f')",150,'w'],['Motor yacht','yacht(T,0,0,1,1)',240,'w'],['Speedboat',"speedboat(T,0,0,1,1,'#ff8a1f')",200,'w'],['Cruise ship','cruiseShip(T,0,0,1,1)',420,'w']]),
+...F('harbour-town.js',NY,'Boats',[['Schooner',hj+'schooner(T,0,0)',560,'w',.86],['Archipelago ferry',hj+'ferry(T,0,0)',520,'w',.8],['Harbour tug',hj+'tug(T,0,0)',300,'w',.8],['Motor boat with a party',hj+"motorBoat(T,0,0,1,1,{c:'#2f86c9'})",220,'w',.75],['Rowing boat',hj+'rowingBoat(T,0,0)',220,'w',.75],['Submarine',hj+'submarine(T,0,0)',380,'w',.75],['Sauna boat',hj+'saunaBoat(T,0,0)',260,'w',.75],['Buoy',hj+'buoy(T,0,0)',120,'w'],['Ice floe',hj+'iceFloe(T,0,0)',300,'w',.55]]),
+...F('sky-traffic.js',GP+' and '+SR,'In the air',[['Helicopter',"helicopter(T,0,0,1,1,.1,'#1f6fd1')",190,'a',.6],['Hot-air balloon','hotAirBalloon(T,0,0,1)',210,'a'],['Airship',"airship(T,0,0,1,1,'HELLO')",260,'a'],['Jet','jet(0,0,1.4,-.1)',150,'a']]),
+...F('sky.js',NY,'In the air',[['Sun',"at(-970,-330,1,1,()=>sun(180,12,0))",900,'a'],['Clouds',"at(-900,-190,1,1,()=>clouds(T,18))",900,'a']]),
+...F('ski-resort.js',SR,'Places and things',[['Cable car cabin',sj+'cabin(T,0,0,1,1)',130,'a',.2],['Chairlift',sj+'chair(T,0,0,1,1)',110,'a',.25],['Lift pylon',sj+'pylon(T,0,0,1,1)',160,'s',.86],['Snow cannon',sj+'snowGun(T,-60,0,1.4,1,{w:110})',260,'s'],['Wind sock',sj+'windsock(T,-14,0,1.6)',110,'s'],['Wheelie bin',sj+'bin(T,0,0,1.6)',90,'s']]),
+...F('places.js',NY,'Places and things',[['Spruce','seeded(4,()=>fir(0,0,130))',190],['Leafy tree',"seeded(9,()=>leafTree(0,0,130,['#2f7a4c','#4f9e5e','#7cc06c']))",240],['Cottage',"gable(-55,0,110,58,46,'#a8463c','#7a2f2c')",210],['Camp fire','fire(T,0,0,1.6,1)',150],['Lamp post','lampPost(0,0)',150]]),
+...F('harbour-town.js',NY,'Places and things',[['Christmas tree',hj+'christmasTree(T,0,0)',440,'g',.95],['Street lamp',hj+'lampPost(T,0,0)',160,'g',.92],['Garland',hj+'garland(T,-90,-40,90,-40,30,14)',220,'a',.65],['Snow lantern',hj+'snowLantern(T,0,0,1.4)',130],['Hot dog cart',hj+'hotDogCart(T,0,0)',150],['Market stall',hj+"stall(T,0,0,1,1,{v:1,c:'#3f9e6b',n:'WAFFLES'})",130],['Tram stop',hj+'shelter(T,0,0)',130],
+ ['Harbour crane',hj+'crane(T,0,0)',200],['Weathercock',hj+'weathercock(T,0,0,1.6)',140],['Mirror ball',hj+'discoBall(T,0,0)',120,'a',.4],['Confetti',hj+'confetti(T,0,0)',700,'g',.95],['Gold balloon',hj+'balloon(T,0,0,1.6)',90,'a']]),
+...F('north-pole.js',NP,'Places and things',[['Candy cane signpost',nj+'signpost(T,0,0)',370,'s',.92],['Lamp with a snow cap',nj+'lamp(T,0,0)',190,'s',.88],['Snowy fir',nj+'fir(T,0,0,1,1,{h:130})',230,'s'],['Yule goat',nj+'goat(T,0,0,1,1)',280,'s',.9],['Present',nj+'gift(T,0,0,1,1,{kind:1,big:34})',90,'s']]),
+...F('letters.js',NY,'Places and things',[['Letters of light bulbs',"bulbs('HAPPY',0,-20,5,'255,214,130',T,1)",210,'a']]),
+...F('fireworks.js',NY,'Fireworks',[...KIND.map((k,i)=>[k[0].toUpperCase()+k.slice(1),`shell(2,960,300,150,'${k}','${['gold','red','cyan','violet','green','pink'][i%6]}','${['white','gold','pink','lemon'][i%4]}');  fireworks(T)`,440,'n',.5]),
+ ['Comets in a fan',"fan(2,960,600,9,1.5,330,'gold');  fireworks(T)",760,'n',.9],['Burst from a roof',"mine(2,960,600,300,'violet');  fireworks(T)",620,'n',.9],['Curtain of sparks','fall(1,3,760,1160,330,260);  curtain(T)',520,'n',.15]]),
+];
+const WHO=seeded(31,()=>look()),LOOKS={};
+// a firework is let off again every five seconds, from a list of its own, with the smoke of the last ones still in the air
+const own=(L,l,f)=>{const was=L.splice(0);L.push(...l);f();L.length=0;L.push(...was)};SC=.75;
+ALL.forEach((a,n)=>{let code=a.code;if(a.group==='Fireworks'){const L=/^shell/.test(code)?SHELLS:GROUND,[make,play]=code.split(/;\s+/),y=/^shell/.test(code)?300:/^fall/.test(code)?330:600,b=[];
+  own(L,[],()=>{new Function(make)();const s=L[0];for(const k of[-10,-5,0,5])b.push({...s,t:s.t+k,id:n+1})});const f=new Function('T',play);a.draw=T=>{g.translate(-960,-y);own(L,b,()=>f((T+n*2.3)%5))}}
+ // whoever is invented in the code is invented once, not in every frame
+ else{const made=[];code=code.replace(/(HARBOUR_TOWN\.newGuest|someone)\(\{[^}]*\}\)/g,s=>{made.push(s);return`WHOS[${made.length-1}]`});a.draw=new Function('WHOS','return T=>{'+code+'}')(seeded(a.name.length*37+5,()=>made.map(s=>new Function('return '+s)())))}});
+
+const list=document.getElementById('list'),$=id=>document.getElementById(id);let mood='day';
+const GROUPS=[...new Set(ALL.map(a=>a.group))],SCENES=[NP,SR,NY,GP];
+$('scene').append(...['All scenes',...SCENES].map(s=>new Option(s,s)));
+for(const gr of GROUPS){const s=document.createElement('section'),h=document.createElement('h2'),d=document.createElement('div');h.textContent=gr;d.className='grid';s.append(h,d);list.append(s);
+ for(const a of ALL.filter(a=>a.group===gr)){const c=document.createElement('article');c.innerHTML='<canvas role="img"></canvas><div class="t"><h3></h3><div class="src"></div><button class="code" title="Copy the code"></button></div>';
+  c.querySelector('h3').textContent=a.name;c.querySelector('canvas').setAttribute('aria-label',a.name);c.querySelector('.src').textContent=a.file+' · '+a.scene;const b=c.querySelector('button');b.textContent=a.code;
+  b.onclick=()=>{const done=t=>{b.textContent=t;setTimeout(()=>b.textContent=a.code,900)};if(navigator.clipboard)navigator.clipboard.writeText(a.code).then(()=>done('Copied'),()=>done('Select the text and copy it'));else done('Select the text and copy it')};
+  a.card=c;a.cv=c.querySelector('canvas');a.sec=s;d.append(c)}}
+const seenNow=new Set(),eye=new IntersectionObserver(L=>{for(const e of L)e.isIntersecting?seenNow.add(e.target.item):seenNow.delete(e.target.item)},{rootMargin:'80px'});for(const a of ALL){a.cv.item=a;eye.observe(a.cv)}
+function backdrop(a,W,H,y0){const s=ST[mood].sky;if(a.on==='n'){rect(-W/2,-y0,W,H,'rgb(8,12,38)');return}rect(-W/2,-y0,W,H,lg(0,-y0,0,H-y0,[0,s[1],.6,s[3],1,s[4]].map(v=>typeof v==='string'?fin(v):v)));if(a.on==='a')return;
+ const y=a.on==='w'?-H*.12:-H*.09;rect(-W/2,y,W,H,lg(0,y,0,H-y0,a.on==='w'?[0,'#3f8fbe',1,'#2f6f9f']:a.on==='s'?[0,'#eef4fd',1,'#cddbf0']:[0,'#8fa48a',1,'#7a8f78']))}
+function paintCard(a,T,big){const r=big||a.cv.getBoundingClientRect(),k=min(2,devicePixelRatio||1),w=round(r.width*k),h=round(r.height*k);if(!w||!h)return;if(a.cv.width!==w||a.cv.height!==h){a.cv.width=w;a.cv.height=h}
+ La=Lb=mood;Lk=0;Z=ST[mood];LT=Z.lit;setT(Z.t);g=a.cv.getContext('2d');const z=w/a.w,H=h/z,y0=H*a.y;g.setTransform(z,0,0,z,w/2,y0*z);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.lineCap='butt';g.lineJoin='miter';
+ backdrop(a,a.w,H,y0);g.save();try{a.draw(T)}catch(e){if(!a.bad){a.bad=e;const p=document.createElement('div');p.className='bad';p.textContent='Could not be drawn: '+e.message;a.card.querySelector('.src').after(p)}EM=0}g.restore();if(!big)a.t=T}
+let last=0;const tick=n=>{if(n-last>30){last=n;const T=(n/1000)%DAY;for(const a of seenNow)if(!a.card.hidden)paintCard(a,T)}requestAnimationFrame(tick)};requestAnimationFrame(tick);
+const show=()=>{const q=$('find').value.trim().toLowerCase(),s=$('scene').value;let n=0;for(const a of ALL){const on=(s==='All scenes'||a.scene.includes(s))&&(!q||(a.name+' '+a.code+' '+a.file+' '+a.group+' '+a.scene).toLowerCase().includes(q));a.card.hidden=!on;n+=on}
+ for(const x of list.children)x.hidden=![...x.querySelectorAll('article')].some(c=>!c.hidden);$('count').textContent=n?n+' of '+ALL.length:'Nothing matches. Try another word.'};
+$('find').oninput=$('scene').onchange=show;for(const b of document.querySelectorAll('#light button')){b.onclick=()=>{mood=b.dataset.l;for(const x of document.querySelectorAll('#light button'))x.setAttribute('aria-pressed',x===b)};b.setAttribute('aria-pressed',b.dataset.l===mood)}show();
+</script>
+</body>
+</html>
