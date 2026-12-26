@@ -37,7 +37,7 @@ const LOOP=720,DAY=LOOP,CLK=[[0,12,1/30],[720,36,1/30]],WINTER=false,HORIZON=300
 const ST={day:{t:[1,1,1],lit:0,star:0,sky:['#3f8fd6','#6fb1e6','#a2d0f0','#cfe8f6','#eaf6fb'],cloud:['#ffffff','#dde9f5']},
  dusk:{t:[.66,.62,.84],lit:.9,star:.35,sky:['#151f55','#343a7c','#6a5390','#b86a86','#f0996c'],cloud:['#8a6596','#4c4680']},
  night:{t:[.42,.48,.76],lit:1,star:.9,sky:['#060b26','#0a1338','#131d4c','#20295e','#3a3a6c'],cloud:['#2b3564','#222b56']}},KEYS=[[0,'day'],[719,'day']];
-const GP='Grand Prix',NY="New Year's Eve",SR='Ski resort',NP='North Pole';
+const GP='Raceday',NY="New Year's Eve",SR='Ski resort',NP='North Pole';
 const KIND=Object.keys(KINDS);
 // name, how it is drawn at 0,0, how many pixels wide the view is, what it stands on: g ground, s snow, w water, a air, and how far down the picture 0,0 is
 const F=(file,scene,group,L)=>L.map(([name,code,w,on,y])=>({file,scene,group,name,code,w:w||110,on:on||'g',y:y==null?(on==='a'?.5:on==='w'?.7:.84):y}));
